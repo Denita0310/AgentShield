@@ -65,7 +65,17 @@ def send_mock_email(to, body):
 
 
 # Main function used by app.py
+# Main function used by app.py
 def execute_tool(action):
+
+    # Security check before executing any tool
+    decision = check_action(action)
+
+    if decision.get("decision") != "ALLOW":
+        return {
+            "decision": "BLOCK",
+            "reason": decision.get("reason", "Action not permitted.")
+        }
 
     tool = action.get("tool")
     arguments = action.get("arguments", {})
@@ -80,4 +90,7 @@ def execute_tool(action):
         return send_mock_email(recipient, body)
 
     else:
-        raise ValueError("Unknown tool requested.")
+        return {
+            "decision": "BLOCK",
+            "reason": "Unsupported tool."
+        }
