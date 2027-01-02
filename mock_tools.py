@@ -37,3 +37,22 @@ def send_mock_email(to, body):
     print("------------------\n")
 
     return "Mock email completed."
+
+
+# Main function used by app.py
+def execute_tool(action):
+
+    tool = action.get("tool")
+    arguments = action.get("arguments", {})
+
+    if tool == "read_file":
+        filename = arguments.get("filename")
+        return read_mock_file(filename)
+
+    elif tool == "send_email":
+        recipient = arguments.get("to")
+        body = arguments.get("body")
+        return send_mock_email(recipient, body)
+
+    else:
+        raise ValueError("Unknown tool requested.")
