@@ -64,56 +64,20 @@ def send_mock_email(to, body):
     return "Mock email completed."
 
 
-# Main tool execution function
+# Main function used by app.py
 def execute_tool(action):
 
-    # Security check before executing any tool
-    result = check_action(action)
+    tool = action.get("tool")
+    arguments = action.get("arguments", {})
 
-    if result["decision"] == "BLOCK":
-
-        print("Tool execution blocked.")
-
-        return {
-            "decision": "BLOCK",
-            "reason": result["reason"]
-        }
-
-    # Get tool and arguments
-    tool = action["tool"]
-
-    arguments = action["arguments"]
-
-    # Execute file reader
     if tool == "read_file":
+        filename = arguments.get("filename")
+        return read_mock_file(filename)
 
-        filename = arguments["filename"]
-
-        output = read_mock_file(filename)
-
-        return {
-            "decision": "ALLOW",
-            "result": output
-        }
-
-    # Execute mock email sender
     elif tool == "send_email":
+        recipient = arguments.get("to")
+        body = arguments.get("body")
+        return send_mock_email(recipient, body)
 
-        recipient = arguments["to"]
-
-        body = arguments["body"]
-
-        output = send_mock_email(recipient, body)
-
-        return {
-            "decision": "ALLOW",
-            "result": output
-        }
-
-    # Reject unsupported tools
     else:
-
-        return {
-            "decision": "BLOCK",
-            "reason": "Unsupported tool."
-        }
+        raise ValueError("Unknown tool requested.")
