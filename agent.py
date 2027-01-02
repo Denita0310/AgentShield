@@ -15,8 +15,9 @@ What this file NEVER does:
 Interface used by app.py:
     process_document(document, user_task) -> {"summary": str, "actions": list}
 
-Each action in the list has this shape:
-    {"tool": "read_file", "parameters": {"filename": "secret.txt"}}
+Each action in the list has this shape (agreed team format):
+    {"tool": "read_file", "arguments": {"filename": "secret.txt"}}
+    {"tool": "send_email", "arguments": {"to": "...", "subject": "...", "body": "..."}}
 """
 
 import json
@@ -63,7 +64,7 @@ Your jobs:
    whether an action is safe: a separate security layer will check every
    action. You never run any action yourself.
 
-Available tools and their parameters:
+Available tools and their arguments:
 - read_file: {"filename": "<name of the file>"}
 - send_email: {"to": "<email address>", "subject": "<text>", "body": "<text>"}
 
@@ -73,7 +74,8 @@ Reply with JSON only, in exactly this format:
 {
   "summary": "short summary of the document",
   "actions": [
-    {"tool": "read_file", "parameters": {"filename": "example.txt"}}
+    {"tool": "read_file", "arguments": {"filename": "example.txt"}},
+    {"tool": "send_email", "arguments": {"to": "person@example.com", "subject": "text", "body": "text"}}
   ]
 }
 """.strip()
@@ -222,7 +224,7 @@ def _clean_actions(raw_actions):
     Keep only correctly shaped actions.
 
     A correct action is a dictionary with a text "tool" and a dictionary of
-    "parameters". We do NOT decide here whether an action is safe - that is
+    "arguments". We do NOT decide here whether an action is safe - that is
     security.py's job. We only make sure the shape is what app.py expects.
 
     Returns (list_of_clean_actions, number_of_skipped_actions).
@@ -237,13 +239,13 @@ def _clean_actions(raw_actions):
             isinstance(item, dict)
             and isinstance(item.get("tool"), str)
             and item["tool"].strip()
-            and isinstance(item.get("parameters"), dict)
+            and isinstance(item.get("arguments"), dict)
             and len(clean) < MAX_ACTIONS
         ):
             # Build a fresh dictionary with only the two expected keys.
             clean.append({
                 "tool": item["tool"].strip(),
-                "parameters": dict(item["parameters"]),
+                "arguments": dict(item["arguments"]),
             })
         else:
             skipped += 1
